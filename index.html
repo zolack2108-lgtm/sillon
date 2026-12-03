@@ -288,15 +288,18 @@ const fromRb=x=>({k:'r'+x.stationuuid,s:'r',id:x.stationuuid,title:(x.name||'Rad
 let match={};try{match=JSON.parse(localStorage.getItem('sillon:m'))||{}}catch{}
 let mT;const saveM=()=>{clearTimeout(mT);mT=setTimeout(()=>{try{localStorage.setItem('sillon:m',JSON.stringify(match))}catch{}},800)};
 const rz=new Map();
-let ytm={};try{ytm=JSON.parse(localStorage.getItem('sillon:y'))||{}}catch{}
+let ytm={};try{ytm=JSON.parse(localStorage.getItem('sillon:y'))||{};if(localStorage.getItem('sillon:yv')!=='2'){for(const k in ytm)if(!ytm[k])delete ytm[k];localStorage.setItem('sillon:yv','2')}}catch{}
+const deHtml=h=>{const x=document.createElement('textarea');x.innerHTML=h||'';return x.value};
 let yT;const saveY=()=>{clearTimeout(yT);yT=setTimeout(()=>{try{localStorage.setItem('sillon:y',JSON.stringify(ytm))}catch{}},800)};
 let hinted=false;
 async function ytId(t){
  if(t.k in ytm)return ytm[t.k];
  const key=S.set.ytKey;if(!key){if(!hinted){hinted=true;toast('Ajoute ta clé YouTube dans Réglages pour avoir les titres en entier.')}return null}
- const r=await fetch('https://www.googleapis.com/youtube/v3/search?part=id&type=video&videoEmbeddable=true&videoCategoryId=10&regionCode=FR&maxResults=3&q='+encodeURIComponent(t.artist+' '+t.title)+'&key='+encodeURIComponent(key)).then(x=>x.ok?x.json():(x.status===403&&toast('Limite YouTube du jour atteinte ou clé invalide : extraits pour l’instant.'),null)).catch(()=>null);
+ const r=await fetch('https://www.googleapis.com/youtube/v3/search?part=snippet&type=video&videoEmbeddable=true&videoSyndicated=true&regionCode=FR&maxResults=8&q='+encodeURIComponent(t.artist+' '+t.title)+'&key='+encodeURIComponent(key)).then(x=>x.ok?x.json():(x.status===403&&toast('Limite YouTube du jour atteinte ou clé invalide : extraits pour l’instant.'),null)).catch(()=>null);
  if(!r)return null;
- const v=(r.items||[]).map(i=>i.id?.videoId).filter(Boolean);
+ const nt=norm(t.title),na=norm(t.artist),bad=/\b(cover|karaoke|instrumental|reaction|reaction|remix|live|parodie)\b/;
+ const sc=i=>{const tt=norm(deHtml(i.snippet?.title)),ch=norm(deHtml(i.snippet?.channelTitle));return(tt.includes(nt)?2:0)+(ch.includes(na)||tt.includes(na)?1:0)-(bad.test(tt)&&!bad.test(nt)?3:0)};
+ const v=(r.items||[]).filter(i=>i.id?.videoId).sort((a,b)=>sc(b)-sc(a)).map(i=>i.id.videoId);
  ytm[t.k]=v.length?v:0;saveY();return ytm[t.k];
 }
 async function resolve(t){
@@ -336,7 +339,7 @@ async function ytLoad(ids,t0,auto){
  const o={videoId:ytIds[0],startSeconds:t0|0};auto?ytP.loadVideoById(o):ytP.cueVideoById(o);
 }
 function ytState(e){if(eng!=='yt')return;clearInterval(ytPoll);if(e.data===1){errN=0;ytPoll=setInterval(tick,500);prefetch()}if(e.data===0)next(false);syncPlay()}
-function ytErr(){if(eng!=='yt')return;ytIds.shift();if(ytIds.length)return ytP.loadVideoById(ytIds[0]);const t=cur();if(!t)return;ytm[t.k]=0;saveY();rz.delete(t.k);toast('Ce clip est bloqué hors de YouTube, je mets l’extrait.');playAt(qi)}
+function ytErr(){if(eng!=='yt')return;ytIds.shift();if(ytIds.length)return ytP.loadVideoById(ytIds[0]);const t=cur();if(!t)return;ytm[t.k]=0;saveY();rz.delete(t.k);toast('YouTube bloque ce titre hors de son site : extrait de 30 s.');playAt(qi)}
 const ytBox=$('#yt');
 function placeYt(){ytBox.style.cssText='';const b=document.body.classList;if(!b.contains('ytm')||!fpOpen||b.contains('night'))return;const a=$('#fart').getBoundingClientRect();Object.assign(ytBox.style,{left:a.left+'px',top:a.top+'px',width:a.width+'px',height:Math.max(200,a.height)+'px'})}
 
