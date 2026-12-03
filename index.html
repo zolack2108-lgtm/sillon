@@ -213,7 +213,7 @@ body.night #night{display:flex}
 <section id="v-set" class="hide">
 <h1>Réglages</h1>
 <div class="card"><p class="lab">Apparence</p><div class="seg" id="seg" role="group" aria-label="Apparence"><button data-m="auto">Auto</button><button data-m="light">Clair</button><button data-m="dark">Sombre</button></div><p class="lab">Couleur de l’appli</p><div class="sws" id="sw"></div></div>
-<div class="card"><label class="tgl"><span>Extrait de 30 s si le titre complet n’existe pas</span><input type="checkbox" id="prev"><i></i></label><label class="tgl"><span>Titres complets via YouTube quand ils manquent</span><input type="checkbox" id="ytOn"><i></i></label><input id="ytKey" class="fld" autocomplete="off" spellcheck="false" placeholder="Ta clé YouTube (commence par AIza)" aria-label="Clé YouTube"><p class="mut">La clé reste sur ton téléphone. <a href="https://console.cloud.google.com/apis/library/youtube.googleapis.com" target="_blank" rel="noopener">Activer l’API YouTube</a>, puis <a href="https://console.cloud.google.com/apis/credentials" target="_blank" rel="noopener">créer la clé</a>.</p><label class="tgl"><span>Reprendre où j’en étais</span><input type="checkbox" id="resume"><i></i></label><p class="mut">Titres complets sans pub, même écran éteint : Audius et Jamendo. Les autres passent par le lecteur officiel YouTube (pubs YouTube possibles) : touche la lune pour l’écran noir. Radios : Radio Browser. Recherche et playlists : Deezer. Aucun compte à connecter.</p></div>
+<div class="card"><label class="tgl"><span>Extrait de 30 s si le titre complet n’existe pas</span><input type="checkbox" id="prev"><i></i></label><label class="tgl"><span>Titres complets via YouTube quand ils manquent</span><input type="checkbox" id="ytOn"><i></i></label><input id="ytKey" class="fld" autocomplete="off" spellcheck="false" placeholder="Ta clé YouTube (commence par AIza)" aria-label="Clé YouTube"><p class="mut" id="ytSt" role="status"></p><p class="mut">La clé reste sur ton téléphone. <a href="https://console.cloud.google.com/apis/library/youtube.googleapis.com" target="_blank" rel="noopener">Activer l’API YouTube</a>, puis <a href="https://console.cloud.google.com/apis/credentials" target="_blank" rel="noopener">créer la clé</a>.</p><label class="tgl"><span>Reprendre où j’en étais</span><input type="checkbox" id="resume"><i></i></label><p class="mut">Titres complets sans pub, même écran éteint : Audius et Jamendo. Les autres passent par le lecteur officiel YouTube (pubs YouTube possibles) : touche la lune pour l’écran noir. Radios : Radio Browser. Recherche et playlists : Deezer. Aucun compte à connecter.</p></div>
 </section>
 </main>
 <div class="dock">
@@ -393,7 +393,7 @@ function renderPl(){
 }
 const swatches=c=>COLORS.map(([n,v])=>`<button type="button" class="sw" style="--c:${v}" data-c="${v}" aria-label="${n}" aria-pressed="${c===v}"></button>`).join('')+`<label class="sw cus" style="--c:${esc(c)}" aria-pressed="${!COLORS.some(x=>x[1]===c)}"><input type="color" value="${esc(c)}" aria-label="Autre couleur"></label>`;
 const mark=(el,c)=>{const own=!COLORS.some(x=>x[1]===c);for(const s of el.querySelectorAll('.sw'))s.setAttribute('aria-pressed',s.dataset.c?s.dataset.c===c:own);if(own)el.querySelector('.cus').style.setProperty('--c',c)};
-function renderSet(){$$('#seg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===S.set.mode));$('#sw').innerHTML=swatches(S.set.ac);$('#resume').checked=S.set.resume;$('#prev').checked=S.set.prev;$('#ytOn').checked=S.set.yt;$('#ytKey').value=S.set.ytKey||''}
+function renderSet(){$$('#seg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===S.set.mode));$('#sw').innerHTML=swatches(S.set.ac);$('#resume').checked=S.set.resume;$('#prev').checked=S.set.prev;$('#ytOn').checked=S.set.yt;$('#ytKey').value=S.set.ytKey||'';checkKey()}
 const render=()=>({se:()=>{},ra:()=>{if(!rOn){rOn=true;radios()}},pls:renderPls,pl:renderPl,set:renderSet})[view]();
 function show(v){
  scr[view]=scrollY;view=v;for(const k in secs)secs[k].classList.toggle('hide',k!==v);
@@ -591,7 +591,17 @@ sw.oninput=e=>{if(HEX.test(e.target.value)){S.set.ac=e.target.value;save();theme
 $('#resume').onchange=e=>{S.set.resume=e.target.checked;if(!e.target.checked)S.last=null;save()};
 $('#prev').onchange=e=>{S.set.prev=e.target.checked;rz.clear();save()};
 $('#ytOn').onchange=e=>{S.set.yt=e.target.checked;rz.clear();save()};
-$('#ytKey').onchange=e=>{S.set.ytKey=e.target.value.trim();rz.clear();save();toast(S.set.ytKey?'Clé YouTube enregistrée':'Clé YouTube retirée')};
+let kT;
+async function checkKey(){
+ const k=S.set.ytKey,o=$('#ytSt');if(!k){o.textContent='';return}
+ o.textContent='Vérification de la clé…';
+ const r=await fetch('https://www.googleapis.com/youtube/v3/videos?part=id&id=jNQXAC9IVRw&key='+encodeURIComponent(k)).catch(()=>null);
+ if(!r)return o.textContent='Pas de connexion pour vérifier la clé.';
+ if(r.ok)return o.textContent='✓ Clé valide : les titres complets YouTube sont actifs.';
+ const b=await r.text().catch(()=>'');
+ o.textContent=/quotaExceeded/.test(b)?'Clé valide, mais limite du jour atteinte : ça revient demain.':/REFERRER|referer/i.test(b)?'✗ Clé refusée pour ce site : dans Google Cloud, la restriction doit être https://zolack2108-lgtm.github.io/*':/accessNotConfigured|SERVICE_DISABLED/.test(b)?'✗ L’API YouTube n’est pas activée sur ton projet Google Cloud.':'✗ Clé invalide : recopie-la depuis Google Cloud.';
+}
+$('#ytKey').oninput=e=>{S.set.ytKey=e.target.value.trim();rz.clear();save();clearTimeout(kT);kT=setTimeout(checkKey,700)};
 addEventListener('pagehide',flush);document.addEventListener('visibilitychange',()=>{if(document.hidden)flush();else if(document.body.classList.contains('night'))lock()});
 
 /* Démarrage */
