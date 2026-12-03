@@ -158,12 +158,14 @@ h2.sec{margin:22px 0 2px}
 #yt iframe,#ytp{display:block;width:100%;height:100%;border:0}
 body.ytm #yt{display:block}
 body.ytm:not(.fpo) #yt{right:8px;bottom:calc(var(--tb) + var(--mini) + env(safe-area-inset-bottom) + 8px);width:200px;height:200px}
-body.ytm.night #yt{z-index:61;top:50%;left:50%;right:auto;bottom:auto;width:min(356px,calc(100vw - 16px));height:200px;transform:translate(-50%,-50%)}
+body.ytm.night #yt{z-index:61;top:50%;left:50%;right:auto;bottom:auto;width:200px;height:200px;border-radius:12px;box-shadow:none;transform:translate(-50%,-50%)}
 body.ytm.hasmini{padding-bottom:calc(var(--tb) + var(--mini) + env(safe-area-inset-bottom) + 232px)}
 body.ytm.fpo .art{visibility:hidden}
 #night{position:fixed;inset:0;z-index:60;display:none;flex-direction:column;align-items:center;justify-content:flex-end;padding-bottom:calc(env(safe-area-inset-bottom) + 28px);background:#000;color:rgb(255 255 255/.3);font-size:13px}
 body.night #night{display:flex}
 .nctl{display:flex;gap:28px;margin-bottom:18px}
+body.night .nctl,body.night #night small{animation:dim .8s 3s forwards}
+@keyframes dim{to{opacity:.12}}
 .nctl button{display:grid;place-items:center;width:64px;height:64px;border-radius:999px;color:rgb(255 255 255/.45)}
 .nctl .i{width:36px;height:36px}
 .fbot{display:flex;justify-content:center;margin-top:8px}
@@ -231,7 +233,7 @@ body.night #night{display:flex}
 </section>
 <div id="veil" class="veil"></div>
 <div id="yt"><div id="ytp"></div></div>
-<div id="night"><div class="nctl"><button data-n="p" aria-label="Précédent"><svg class="i flip"><use href="#i-next"/></svg></button><button data-n="t" aria-label="Lecture ou pause"><svg class="i"><use class="ppi" href="#i-play"/></svg></button><button data-n="n" aria-label="Suivant"><svg class="i"><use href="#i-next"/></svg></button></div>Touche ailleurs pour revenir</div>
+<div id="night"><div class="nctl"><button data-n="p" aria-label="Précédent"><svg class="i flip"><use href="#i-next"/></svg></button><button data-n="t" aria-label="Lecture ou pause"><svg class="i"><use class="ppi" href="#i-play"/></svg></button><button data-n="n" aria-label="Suivant"><svg class="i"><use href="#i-next"/></svg></button></div><small>Touche ailleurs pour revenir</small></div>
 <section id="sh" class="sheet" role="dialog" aria-modal="true" aria-label="Options"><div class="grab" id="sgrab"><i class="hdl"></i></div><div id="shc"></div></section>
 <div id="toast" class="toast" role="status"><span></span><button class="hide"></button></div>
 <script>{
@@ -580,8 +582,9 @@ $('#brp').onclick=()=>{rep=(rep+1)%3;modes()};
 $('#fadd').onclick=()=>{const t=cur();t&&addMenu(t)};
 $('#fclose').onclick=()=>{if(!dragged)closeFP()};
 async function lock(){try{wl=await navigator.wakeLock?.request('screen')}catch{}}
-function nightOn(){document.body.classList.add('night');placeYt();lock()}
-function nightOff(){document.body.classList.remove('night');placeYt();try{wl?.release()}catch{}wl=null}
+function nightOn(){document.body.classList.add('night');placeYt();lock();try{document.documentElement.requestFullscreen?.({navigationUI:'hide'})?.catch?.(()=>{})}catch{}}
+function nightOff(){document.body.classList.remove('night');placeYt();try{wl?.release()}catch{}wl=null;try{document.fullscreenElement&&document.exitFullscreen().catch(()=>{})}catch{}}
+document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&document.body.classList.contains('night'))nightOff()});
 $('#fnight').onclick=nightOn;
 $('#night').onclick=e=>{const b=e.target.closest('[data-n]');if(!b)return nightOff();const a=b.dataset.n;a==='p'?prev():a==='n'?next(true):toggle()};
 addEventListener('resize',()=>{if(fpOpen)placeYt()});
