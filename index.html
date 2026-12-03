@@ -58,6 +58,11 @@ h2.sec{margin:22px 0 2px}
 .cv{position:relative;display:grid;place-items:center;flex:none;width:48px;height:48px;overflow:hidden;border-radius:var(--r1);color:#fff;background:radial-gradient(circle,rgb(255 255 255/.3) 0 11%,#0000 11.5%),repeating-radial-gradient(circle,#0000 0 3px,rgb(0 0 0/.16) 3px 4px),radial-gradient(circle at 28% 18%,rgb(255 255 255/.22),#0000 60%),var(--c,#777)}
 .cv img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .cv.md{width:56px;height:56px}
+.cv.xl{width:160px;height:160px;border-radius:var(--r2)}
+.lis{display:grid;justify-items:center;gap:8px;padding:12px 0 4px;text-align:center}
+.lis .big{display:grid;place-items:center;width:120px;height:120px;border-radius:50%;background:var(--ac);color:var(--onac)}
+.lis .big .i{width:56px;height:56px}
+.lis h2{margin:8px 0 0}
 .cv.add{background:var(--s1);color:var(--act)}
 .note{color:var(--mut);padding:20px 0;margin:0}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:18px 14px}
@@ -198,10 +203,11 @@ body.night .nctl,body.night #night small{animation:dim .8s 3s forwards}
 <symbol id="i-rep" viewBox="0 0 24 24"><path d="M4 11V9.5A3.5 3.5 0 0 1 7.5 6H20M17 3l3 3-3 3M20 13v1.5a3.5 3.5 0 0 1-3.5 3.5H4M7 21l-3-3 3-3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
 <symbol id="i-radio" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="2"/><path d="M8.5 15.5a5 5 0 0 1 0-7M15.5 8.5a5 5 0 0 1 0 7M5.6 18.4a9 9 0 0 1 0-12.8M18.4 5.6a9 9 0 0 1 0 12.8"/></g></symbol>
 <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
+<symbol id="i-wave" viewBox="0 0 24 24"><path d="M4 10v4M8 6v12M12 3v18M16 7v10M20 10v4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
 </svg>
 <main>
 <section id="v-se">
-<h1>Rechercher</h1>
+<div class="hd"><h1>Rechercher</h1><button class="btn" id="shz"><svg class="i"><use href="#i-wave"/></svg>Identifier</button></div>
 <form id="sf" class="srch" role="search"><svg class="i"><use href="#i-search"/></svg><input id="q" type="search" enterkeyhint="search" placeholder="Titre, artiste…" aria-label="Rechercher un titre ou un artiste" autocomplete="off"></form>
 <div id="chips" class="chips" role="group" aria-label="Styles"></div>
 <div id="res"></div>
@@ -223,6 +229,7 @@ body.night .nctl,body.night #night small{animation:dim .8s 3s forwards}
 <h1>Réglages</h1>
 <div class="card"><p class="lab">Apparence</p><div class="seg" id="seg" role="group" aria-label="Apparence"><button data-m="auto">Auto</button><button data-m="light">Clair</button><button data-m="dark">Sombre</button></div><p class="lab">Couleur de l’appli</p><div class="sws" id="sw"></div></div>
 <div class="card"><p class="lab">Écran noir</p><label class="tgl"><span>Afficher l’heure</span><input type="checkbox" id="ncOn"><i></i></label><div class="seg" id="ncSt" role="group" aria-label="Style de l’horloge" style="margin-top:8px"><button data-s="dig">Chiffres</button><button data-s="ana">Aiguilles</button><button data-s="vin">Vinyle</button></div><p class="lab">Couleur de l’heure</p><div class="sws" id="ncSw"></div><button class="btn wide" id="ncTry">Essayer l’écran noir</button></div>
+<div class="card"><p class="lab">Identifier un titre (AudD)</p><input id="adKey" class="fld" autocomplete="off" spellcheck="false" placeholder="Ta clé AudD (facultatif)" aria-label="Clé AudD"><p class="mut">Sans clé : clé de test publique, 10 recherches par jour. Avec ta clé : 300 recherches offertes. <a href="https://dashboard.audd.io/" target="_blank" rel="noopener">Créer ma clé AudD</a>.</p></div>
 <div class="card"><label class="tgl"><span>Extrait de 30 s si le titre complet n’existe pas</span><input type="checkbox" id="prev"><i></i></label><label class="tgl"><span>Titres complets via YouTube quand ils manquent</span><input type="checkbox" id="ytOn"><i></i></label><input id="ytKey" class="fld" autocomplete="off" spellcheck="false" placeholder="Ta clé YouTube (commence par AIza)" aria-label="Clé YouTube"><p class="mut" id="ytSt" role="status"></p><p class="mut">La clé reste sur ton téléphone. <a href="https://console.cloud.google.com/apis/library/youtube.googleapis.com" target="_blank" rel="noopener">Activer l’API YouTube</a>, puis <a href="https://console.cloud.google.com/apis/credentials" target="_blank" rel="noopener">créer la clé</a>.</p><label class="tgl"><span>Reprendre où j’en étais</span><input type="checkbox" id="resume"><i></i></label><p class="mut">Titres complets sans pub, même écran éteint : Audius et Jamendo. Les autres passent par le lecteur officiel YouTube (pubs YouTube possibles) : touche la lune pour l’écran noir. Radios : Radio Browser. Recherche et playlists : Deezer. Aucun compte à connecter.</p></div>
 </section>
 </main>
@@ -406,7 +413,7 @@ function renderPl(){
 const NCOL=[['Blanc','#f5f5f7'],...COLORS];
 const swatches=(c,L=COLORS)=>L.map(([n,v])=>`<button type="button" class="sw" style="--c:${v}" data-c="${v}" aria-label="${n}" aria-pressed="${c===v}"></button>`).join('')+`<label class="sw cus" style="--c:${esc(c)}" aria-pressed="${!L.some(x=>x[1]===c)}"><input type="color" value="${esc(c)}" aria-label="Autre couleur"></label>`;
 const mark=(el,c,L=COLORS)=>{const own=!L.some(x=>x[1]===c);for(const s of el.querySelectorAll('.sw'))s.setAttribute('aria-pressed',s.dataset.c?s.dataset.c===c:own);if(own)el.querySelector('.cus').style.setProperty('--c',c)};
-function renderSet(){$$('#seg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===S.set.mode));$('#sw').innerHTML=swatches(S.set.ac);$('#resume').checked=S.set.resume;$('#prev').checked=S.set.prev;$('#ytOn').checked=S.set.yt;$('#ncOn').checked=S.set.ncOn;$$('#ncSt button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.s===S.set.ncSt));$('#ncSw').innerHTML=swatches(S.set.nc,NCOL);$('#ytKey').value=S.set.ytKey||'';checkKey()}
+function renderSet(){$$('#seg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===S.set.mode));$('#sw').innerHTML=swatches(S.set.ac);$('#resume').checked=S.set.resume;$('#prev').checked=S.set.prev;$('#ytOn').checked=S.set.yt;$('#adKey').value=S.set.adKey||'';$('#ncOn').checked=S.set.ncOn;$$('#ncSt button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.s===S.set.ncSt));$('#ncSw').innerHTML=swatches(S.set.nc,NCOL);$('#ytKey').value=S.set.ytKey||'';checkKey()}
 const render=()=>({se:()=>{},ra:()=>{if(!rOn){rOn=true;radios()}},pls:renderPls,pl:renderPl,set:renderSet})[view]();
 function show(v){
  scr[view]=scrollY;view=v;for(const k in secs)secs[k].classList.toggle('hide',k!==v);
@@ -623,6 +630,36 @@ const ncSw=$('#ncSw');
 ncSw.onclick=e=>{const b=e.target.closest('[data-c]');if(!b)return;S.set.nc=b.dataset.c;save();theme();mark(ncSw,S.set.nc,NCOL)};
 ncSw.oninput=e=>{if(HEX.test(e.target.value)){S.set.nc=e.target.value;save();theme();mark(ncSw,S.set.nc,NCOL)}};
 $('#ncTry').onclick=nightOn;
+$('#adKey').oninput=e=>{S.set.adKey=e.target.value.trim();save()};
+/* Identifier un titre (reconnaissance AudD) puis l'ajouter à la playlist Shazam */
+const shzMsg=(t,m)=>{if(!sh.classList.contains('on'))return;shc.innerHTML='<div class="lis"><h2></h2><p class="mut"></p><button class="btn pri wide" id="szAgain">Réessayer</button></div>';shc.querySelector('h2').textContent=t;shc.querySelector('p').textContent=m;$('#szAgain').onclick=shazam};
+async function shazam(){
+ if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder)return toast('Ton navigateur ne permet pas d’écouter avec le micro.');
+ let st;try{st=await navigator.mediaDevices.getUserMedia({audio:true})}catch{return toast('Autorise le micro pour identifier un titre.')}
+ sheet('<div class="lis"><span class="big"><svg class="i"><use href="#i-wave"/></svg></span><h2 id="lsT">J’écoute…</h2><p class="mut" id="lsS"></p></div>');
+ const mt=['audio/webm;codecs=opus','audio/mp4','audio/webm'].find(m=>MediaRecorder.isTypeSupported?.(m))||'';
+ const rec=new MediaRecorder(st,mt?{mimeType:mt}:undefined),ch=[],done=new Promise(r=>{rec.onstop=r});
+ rec.ondataavailable=e=>{if(e.data.size)ch.push(e.data)};rec.start();
+ for(let n=8;n>0&&sh.classList.contains('on');n--){$('#lsS').textContent=`Approche le téléphone de la musique… ${n} s`;await new Promise(r=>setTimeout(r,1000))}
+ rec.stop();await done;st.getTracks().forEach(x=>x.stop());
+ if(!sh.classList.contains('on'))return;
+ $('#lsT').textContent='Je cherche…';$('#lsS').textContent='';
+ const ty=rec.mimeType||mt||'audio/webm',fd=new FormData();
+ fd.append('file',new Blob(ch,{type:ty}),'ecoute.'+(ty.includes('mp4')?'m4a':'webm'));fd.append('return','deezer');fd.append('api_token',S.set.adKey||'test');
+ const j=await fetch('https://api.audd.io/',{method:'POST',body:fd}).then(r=>r.json()).catch(()=>null);
+ if(!j)return shzMsg('Pas de connexion','Vérifie ton réseau puis réessaie.');
+ if(j.status!=='success')return shzMsg('Recherche impossible',(S.set.adKey?'':'La clé de test gratuite est peut-être épuisée : ajoute ta clé AudD dans Réglages. ')+(j.error?.error_message||''));
+ const r=j.result;if(!r)return shzMsg('Pas trouvé','Rapproche-toi de la musique et réessaie.');
+ let d=r.deezer?.id?r.deezer:null;
+ if(!d){const x=await jsonp(DZ+'/search?limit=1&q='+encodeURIComponent((r.artist||'')+' '+(r.title||''))).catch(()=>null);d=x?.data?.[0]||null}
+ if(!d){shzMsg(r.title||'Titre trouvé',(r.artist||'')+' · introuvable sur Deezer, cherche-le dans Rechercher.');return}
+ const t=fromDz(d);let p=S.pl.find(x=>x.id==='pshazam');
+ if(!p){p={id:'pshazam',name:'Shazam',c:'#0a84ff',tracks:[]};S.pl.unshift(p)}
+ if(!p.tracks.some(x=>x.k===t.k))p.tracks.unshift({...t});save();
+ shc.innerHTML=`<div class="lis">${cvh(t,'xl')}<h2>${esc(t.title)}</h2><p class="mut">${esc(t.artist)} · ajouté à « Shazam »</p><button class="btn pri wide" id="szPlay"><svg class="i"><use href="#i-play"/></svg>Écouter</button><button class="btn wide" id="szAgain">Identifier un autre titre</button></div>`;
+ $('#szPlay').onclick=()=>{closeSheet();playList([t],0);openFP()};$('#szAgain').onclick=shazam;
+}
+$('#shz').onclick=shazam;
 let kT;
 async function checkKey(){
  const k=S.set.ytKey,o=$('#ytSt');if(!k){o.textContent='';return}
