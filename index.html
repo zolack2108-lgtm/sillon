@@ -158,12 +158,19 @@ h2.sec{margin:22px 0 2px}
 #yt iframe,#ytp{display:block;width:100%;height:100%;border:0}
 body.ytm #yt{display:block}
 body.ytm:not(.fpo) #yt{right:8px;bottom:calc(var(--tb) + var(--mini) + env(safe-area-inset-bottom) + 8px);width:200px;height:200px}
-body.ytm.night #yt{z-index:61;top:50%;left:50%;right:auto;bottom:auto;width:200px;height:200px;border-radius:12px;box-shadow:none;transform:translate(-50%,-50%)}
+body.ytm.night #yt{z-index:61;top:auto;left:50%;right:auto;bottom:calc(env(safe-area-inset-bottom) + 140px);width:200px;height:200px;border-radius:12px;box-shadow:none;transform:translateX(-50%)}
 body.ytm.hasmini{padding-bottom:calc(var(--tb) + var(--mini) + env(safe-area-inset-bottom) + 232px)}
 body.ytm.fpo .art{visibility:hidden}
 #night{position:fixed;inset:0;z-index:60;display:none;flex-direction:column;align-items:center;justify-content:flex-end;padding-bottom:calc(env(safe-area-inset-bottom) + 28px);background:#000;color:rgb(255 255 255/.3);font-size:13px}
 body.night #night{display:flex}
 .nctl{display:flex;gap:28px;margin-bottom:18px}
+#nclock{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;color:var(--nc,#f5f5f7);opacity:.85;transition:transform 2s}
+body.ytm #nclock{padding-bottom:220px}
+#nclock .dig{font-size:clamp(64px,24vw,150px);font-weight:200;letter-spacing:-.03em;line-height:1;font-variant-numeric:tabular-nums}
+#nclock .dig.sm{font-size:40px;font-weight:300}
+#nclock .ana{width:min(62vw,240px);height:auto}
+#nclock .vin{width:min(56vw,220px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,#000 0 2.4%,var(--nc) 2.8% 17%,#0000 17.5%),conic-gradient(from 20deg,#0000,rgb(255 255 255/.1) 9%,#0000 20%,#0000 50%,rgb(255 255 255/.08) 59%,#0000 70%),repeating-radial-gradient(circle,#111 0 2px,#1c1c1e 2px 3px)}
+#nclock .ndate{font-size:16px;opacity:.6}
 body.night .nctl,body.night #night small{animation:dim .8s 3s forwards}
 @keyframes dim{to{opacity:.12}}
 .nctl button{display:grid;place-items:center;width:64px;height:64px;border-radius:999px;color:rgb(255 255 255/.45)}
@@ -215,6 +222,7 @@ body.night .nctl,body.night #night small{animation:dim .8s 3s forwards}
 <section id="v-set" class="hide">
 <h1>Réglages</h1>
 <div class="card"><p class="lab">Apparence</p><div class="seg" id="seg" role="group" aria-label="Apparence"><button data-m="auto">Auto</button><button data-m="light">Clair</button><button data-m="dark">Sombre</button></div><p class="lab">Couleur de l’appli</p><div class="sws" id="sw"></div></div>
+<div class="card"><p class="lab">Écran noir</p><label class="tgl"><span>Afficher l’heure</span><input type="checkbox" id="ncOn"><i></i></label><div class="seg" id="ncSt" role="group" aria-label="Style de l’horloge" style="margin-top:8px"><button data-s="dig">Chiffres</button><button data-s="ana">Aiguilles</button><button data-s="vin">Vinyle</button></div><p class="lab">Couleur de l’heure</p><div class="sws" id="ncSw"></div><button class="btn wide" id="ncTry">Essayer l’écran noir</button></div>
 <div class="card"><label class="tgl"><span>Extrait de 30 s si le titre complet n’existe pas</span><input type="checkbox" id="prev"><i></i></label><label class="tgl"><span>Titres complets via YouTube quand ils manquent</span><input type="checkbox" id="ytOn"><i></i></label><input id="ytKey" class="fld" autocomplete="off" spellcheck="false" placeholder="Ta clé YouTube (commence par AIza)" aria-label="Clé YouTube"><p class="mut" id="ytSt" role="status"></p><p class="mut">La clé reste sur ton téléphone. <a href="https://console.cloud.google.com/apis/library/youtube.googleapis.com" target="_blank" rel="noopener">Activer l’API YouTube</a>, puis <a href="https://console.cloud.google.com/apis/credentials" target="_blank" rel="noopener">créer la clé</a>.</p><label class="tgl"><span>Reprendre où j’en étais</span><input type="checkbox" id="resume"><i></i></label><p class="mut">Titres complets sans pub, même écran éteint : Audius et Jamendo. Les autres passent par le lecteur officiel YouTube (pubs YouTube possibles) : touche la lune pour l’écran noir. Radios : Radio Browser. Recherche et playlists : Deezer. Aucun compte à connecter.</p></div>
 </section>
 </main>
@@ -233,7 +241,7 @@ body.night .nctl,body.night #night small{animation:dim .8s 3s forwards}
 </section>
 <div id="veil" class="veil"></div>
 <div id="yt"><div id="ytp"></div></div>
-<div id="night"><div class="nctl"><button data-n="p" aria-label="Précédent"><svg class="i flip"><use href="#i-next"/></svg></button><button data-n="t" aria-label="Lecture ou pause"><svg class="i"><use class="ppi" href="#i-play"/></svg></button><button data-n="n" aria-label="Suivant"><svg class="i"><use href="#i-next"/></svg></button></div><small>Touche ailleurs pour revenir</small></div>
+<div id="night"><div id="nclock"></div><div class="nctl"><button data-n="p" aria-label="Précédent"><svg class="i flip"><use href="#i-next"/></svg></button><button data-n="t" aria-label="Lecture ou pause"><svg class="i"><use class="ppi" href="#i-play"/></svg></button><button data-n="n" aria-label="Suivant"><svg class="i"><use href="#i-next"/></svg></button></div><small>Touche ailleurs pour revenir</small></div>
 <section id="sh" class="sheet" role="dialog" aria-modal="true" aria-label="Options"><div class="grab" id="sgrab"><i class="hdl"></i></div><div id="shc"></div></section>
 <div id="toast" class="toast" role="status"><span></span><button class="hide"></button></div>
 <script>{
@@ -250,10 +258,10 @@ const COLORS=[['Framboise','#ff375f'],['Rouge','#ff453a'],['Orange','#ff9f0a'],[
 const GENRES=[['Tout',''],['Électro','Electronic'],['Hip-hop','Hip-Hop/Rap'],['Pop','Pop'],['R&B','R&B/Soul'],['Lo-fi','Lo-Fi'],['Alternatif','Alternative'],['Rock','Rock']];
 
 /* État : réglages et playlists, gardés dans ce navigateur */
-let S={pl:[],set:{mode:'auto',ac:'#ff375f',resume:true,prev:true,yt:true,shuf:false,rep:0},last:null};
+let S={pl:[],set:{mode:'auto',ac:'#ff375f',resume:true,prev:true,yt:true,shuf:false,rep:0,ncOn:true,ncSt:'dig',nc:'#f5f5f7'},last:null};
 try{const v=JSON.parse(localStorage.getItem('sillon'));if(v&&typeof v==='object')S={...S,...v,set:{...S.set,...v.set}}}catch{}
 S.pl=(Array.isArray(S.pl)?S.pl:[]).filter(p=>p&&p.id).map(p=>({...p,c:HEX.test(p.c)?p.c:'#ff375f',tracks:Array.isArray(p.tracks)?p.tracks:[]}));
-if(!HEX.test(S.set.ac))S.set.ac='#ff375f';
+if(!HEX.test(S.set.ac))S.set.ac='#ff375f';if(!HEX.test(S.set.nc))S.set.nc='#f5f5f7';
 try{const hk=/(?:^#|&)k=([\w-]{20,80})/.exec(location.hash);if(hk)S.set.ytKey=hk[1]}catch{}
 const keyLink=()=>{try{const k=S.set.ytKey;history.replaceState(null,'',k?'#k='+encodeURIComponent(k):location.pathname+location.search)}catch{}};
 let sT;const save=()=>{clearTimeout(sT);sT=setTimeout(()=>{try{localStorage.setItem('sillon',JSON.stringify(S))}catch{toast('Mémoire du navigateur pleine : changements non enregistrés.')}},300)};
@@ -263,7 +271,7 @@ const mq=matchMedia('(prefers-color-scheme: dark)');
 function theme(){
  const m=S.set.mode==='light'||S.set.mode==='dark'?S.set.mode:mq.matches?'dark':'light';
  const ac=S.set.ac,[r,g,b]=[1,3,5].map(i=>parseInt(ac.slice(i,i+2),16)),lum=(.2126*r+.7152*g+.0722*b)/255;
- R.dataset.m=m;R.style.setProperty('--ac',ac);R.style.setProperty('--onac',lum>.6?'#000':'#fff');
+ R.dataset.m=m;R.style.setProperty('--ac',ac);R.style.setProperty('--nc',S.set.nc);R.style.setProperty('--onac',lum>.6?'#000':'#fff');
  R.style.setProperty('--act',m==='light'&&lum>.5?`rgb(${r*.6|0} ${g*.6|0} ${b*.6|0})`:ac);
  $('meta[name=theme-color]').content=m==='dark'?'#000000':'#ffffff';
 }
@@ -395,9 +403,10 @@ function renderPl(){
  $('#plist').innerHTML=p.tracks.map((t,i)=>row(t,'pl',i)).join('')||'<p class="note">Playlist vide. Ajoute des titres depuis Rechercher avec le bouton •••.</p>';
  $('#plplay').disabled=$('#plshuf').disabled=!p.tracks.length;
 }
-const swatches=c=>COLORS.map(([n,v])=>`<button type="button" class="sw" style="--c:${v}" data-c="${v}" aria-label="${n}" aria-pressed="${c===v}"></button>`).join('')+`<label class="sw cus" style="--c:${esc(c)}" aria-pressed="${!COLORS.some(x=>x[1]===c)}"><input type="color" value="${esc(c)}" aria-label="Autre couleur"></label>`;
-const mark=(el,c)=>{const own=!COLORS.some(x=>x[1]===c);for(const s of el.querySelectorAll('.sw'))s.setAttribute('aria-pressed',s.dataset.c?s.dataset.c===c:own);if(own)el.querySelector('.cus').style.setProperty('--c',c)};
-function renderSet(){$$('#seg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===S.set.mode));$('#sw').innerHTML=swatches(S.set.ac);$('#resume').checked=S.set.resume;$('#prev').checked=S.set.prev;$('#ytOn').checked=S.set.yt;$('#ytKey').value=S.set.ytKey||'';checkKey()}
+const NCOL=[['Blanc','#f5f5f7'],...COLORS];
+const swatches=(c,L=COLORS)=>L.map(([n,v])=>`<button type="button" class="sw" style="--c:${v}" data-c="${v}" aria-label="${n}" aria-pressed="${c===v}"></button>`).join('')+`<label class="sw cus" style="--c:${esc(c)}" aria-pressed="${!L.some(x=>x[1]===c)}"><input type="color" value="${esc(c)}" aria-label="Autre couleur"></label>`;
+const mark=(el,c,L=COLORS)=>{const own=!L.some(x=>x[1]===c);for(const s of el.querySelectorAll('.sw'))s.setAttribute('aria-pressed',s.dataset.c?s.dataset.c===c:own);if(own)el.querySelector('.cus').style.setProperty('--c',c)};
+function renderSet(){$$('#seg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===S.set.mode));$('#sw').innerHTML=swatches(S.set.ac);$('#resume').checked=S.set.resume;$('#prev').checked=S.set.prev;$('#ytOn').checked=S.set.yt;$('#ncOn').checked=S.set.ncOn;$$('#ncSt button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.s===S.set.ncSt));$('#ncSw').innerHTML=swatches(S.set.nc,NCOL);$('#ytKey').value=S.set.ytKey||'';checkKey()}
 const render=()=>({se:()=>{},ra:()=>{if(!rOn){rOn=true;radios()}},pls:renderPls,pl:renderPl,set:renderSet})[view]();
 function show(v){
  scr[view]=scrollY;view=v;for(const k in secs)secs[k].classList.toggle('hide',k!==v);
@@ -581,9 +590,21 @@ $('#bsh').onclick=()=>{shuf=!shuf;reorder();modes()};
 $('#brp').onclick=()=>{rep=(rep+1)%3;modes()};
 $('#fadd').onclick=()=>{const t=cur();t&&addMenu(t)};
 $('#fclose').onclick=()=>{if(!dragged)closeFP()};
+const ncEl=$('#nclock');let ncT=0,ncMin=-1;
+function drawClock(){
+ if(!document.body.classList.contains('night')||!S.set.ncOn){ncEl.innerHTML='';return}
+ const d=new Date(),h=d.getHours(),m=d.getMinutes(),hm=String(h).padStart(2,'0')+':'+String(m).padStart(2,'0');
+ let g;
+ if(S.set.ncSt==='ana'){const t=(a,l,w)=>`<line x1="100" y1="100" x2="100" y2="${l}" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" transform="rotate(${a} 100 100)"/>`;
+  g=`<svg class="ana" viewBox="0 0 200 200" aria-label="${hm}"><circle cx="100" cy="100" r="92" fill="none" stroke="currentColor" stroke-opacity=".25" stroke-width="2"/>${Array.from({length:12},(_,i)=>`<line x1="100" y1="14" x2="100" y2="${i%3?22:30}" stroke="currentColor" stroke-width="${i%3?2:4}" stroke-linecap="round" transform="rotate(${i*30} 100 100)"/>`).join('')}${t((h%12+m/60)*30,52,6)}${t(m*6,30,3)}<circle cx="100" cy="100" r="5" fill="currentColor"/></svg>`}
+ else if(S.set.ncSt==='vin')g=`<div class="vin" aria-hidden="true"></div><div class="dig sm">${hm}</div>`;
+ else g=`<div class="dig">${hm}</div>`;
+ ncEl.innerHTML=g+`<div class="ndate">${d.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'})}</div>`;
+ if(m!==ncMin){ncMin=m;ncEl.style.transform=`translate(${(Math.random()*24-12)|0}px,${(Math.random()*24-12)|0}px)`}
+}
 async function lock(){try{wl=await navigator.wakeLock?.request('screen')}catch{}}
-function nightOn(){document.body.classList.add('night');placeYt();lock();try{document.documentElement.requestFullscreen?.({navigationUI:'hide'})?.catch?.(()=>{})}catch{}}
-function nightOff(){document.body.classList.remove('night');placeYt();try{wl?.release()}catch{}wl=null;try{document.fullscreenElement&&document.exitFullscreen().catch(()=>{})}catch{}}
+function nightOn(){document.body.classList.add('night');placeYt();lock();drawClock();clearInterval(ncT);ncT=setInterval(drawClock,15000);try{document.documentElement.requestFullscreen?.({navigationUI:'hide'})?.catch?.(()=>{})}catch{}}
+function nightOff(){document.body.classList.remove('night');clearInterval(ncT);ncEl.innerHTML='';placeYt();try{wl?.release()}catch{}wl=null;try{document.fullscreenElement&&document.exitFullscreen().catch(()=>{})}catch{}}
 document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&document.body.classList.contains('night'))nightOff()});
 $('#fnight').onclick=nightOn;
 $('#night').onclick=e=>{const b=e.target.closest('[data-n]');if(!b)return nightOff();const a=b.dataset.n;a==='p'?prev():a==='n'?next(true):toggle()};
@@ -596,6 +617,12 @@ sw.oninput=e=>{if(HEX.test(e.target.value)){S.set.ac=e.target.value;save();theme
 $('#resume').onchange=e=>{S.set.resume=e.target.checked;if(!e.target.checked)S.last=null;save()};
 $('#prev').onchange=e=>{S.set.prev=e.target.checked;rz.clear();save()};
 $('#ytOn').onchange=e=>{S.set.yt=e.target.checked;rz.clear();save()};
+$('#ncOn').onchange=e=>{S.set.ncOn=e.target.checked;save()};
+$('#ncSt').onclick=e=>{const b=e.target.closest('[data-s]');if(!b)return;S.set.ncSt=b.dataset.s;save();$$('#ncSt button').forEach(x=>x.setAttribute('aria-pressed',x===b))};
+const ncSw=$('#ncSw');
+ncSw.onclick=e=>{const b=e.target.closest('[data-c]');if(!b)return;S.set.nc=b.dataset.c;save();theme();mark(ncSw,S.set.nc,NCOL)};
+ncSw.oninput=e=>{if(HEX.test(e.target.value)){S.set.nc=e.target.value;save();theme();mark(ncSw,S.set.nc,NCOL)}};
+$('#ncTry').onclick=nightOn;
 let kT;
 async function checkKey(){
  const k=S.set.ytKey,o=$('#ytSt');if(!k){o.textContent='';return}
