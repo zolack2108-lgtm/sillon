@@ -252,6 +252,8 @@ let S={pl:[],set:{mode:'auto',ac:'#ff375f',resume:true,prev:true,yt:true,shuf:fa
 try{const v=JSON.parse(localStorage.getItem('sillon'));if(v&&typeof v==='object')S={...S,...v,set:{...S.set,...v.set}}}catch{}
 S.pl=(Array.isArray(S.pl)?S.pl:[]).filter(p=>p&&p.id).map(p=>({...p,c:HEX.test(p.c)?p.c:'#ff375f',tracks:Array.isArray(p.tracks)?p.tracks:[]}));
 if(!HEX.test(S.set.ac))S.set.ac='#ff375f';
+try{const hk=/(?:^#|&)k=([\w-]{20,80})/.exec(location.hash);if(hk)S.set.ytKey=hk[1]}catch{}
+const keyLink=()=>{try{const k=S.set.ytKey;history.replaceState(null,'',k?'#k='+encodeURIComponent(k):location.pathname+location.search)}catch{}};
 let sT;const save=()=>{clearTimeout(sT);sT=setTimeout(()=>{try{localStorage.setItem('sillon',JSON.stringify(S))}catch{toast('Mémoire du navigateur pleine : changements non enregistrés.')}},300)};
 
 /* Thème */
@@ -597,15 +599,15 @@ async function checkKey(){
  o.textContent='Vérification de la clé…';
  const r=await fetch('https://www.googleapis.com/youtube/v3/videos?part=id&id=jNQXAC9IVRw&key='+encodeURIComponent(k)).catch(()=>null);
  if(!r)return o.textContent='Pas de connexion pour vérifier la clé.';
- if(r.ok)return o.textContent='✓ Clé valide : les titres complets YouTube sont actifs.';
+ if(r.ok){keyLink();return o.textContent='✓ Clé valide et sauvegardée. Pour ne jamais la perdre : dans Chrome, ⋮ puis « Ajouter à l’écran d’accueil ». Ce lien contient ta clé : ne le partage pas.'}
  const b=await r.text().catch(()=>'');
  o.textContent=/quotaExceeded/.test(b)?'Clé valide, mais limite du jour atteinte : ça revient demain.':/REFERRER|referer/i.test(b)?'✗ Clé refusée pour ce site : dans Google Cloud, la restriction doit être https://zolack2108-lgtm.github.io/*':/accessNotConfigured|SERVICE_DISABLED/.test(b)?'✗ L’API YouTube n’est pas activée sur ton projet Google Cloud.':'✗ Clé invalide : recopie-la depuis Google Cloud.';
 }
-$('#ytKey').oninput=e=>{S.set.ytKey=e.target.value.trim();rz.clear();save();clearTimeout(kT);kT=setTimeout(checkKey,700)};
+$('#ytKey').oninput=e=>{S.set.ytKey=e.target.value.trim();if(!S.set.ytKey)keyLink();try{navigator.storage?.persist?.()?.catch?.(()=>{})}catch{}rz.clear();save();clearTimeout(kT);kT=setTimeout(checkKey,700)};
 addEventListener('pagehide',flush);document.addEventListener('visibilitychange',()=>{if(document.hidden)flush();else if(document.body.classList.contains('night'))lock()});
 
 /* Démarrage */
-theme();modes();search();
+theme();modes();search();if(S.set.ytKey)keyLink();
 const L0=S.last;if(S.set.resume&&L0?.t?.k){Q=[L0.t];Q0=[L0.t];playAt(0,false,L0.p||0)}
 }</script>
 </body>
